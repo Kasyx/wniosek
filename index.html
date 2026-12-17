@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Decyzja w sprawie paznokci</title>
+<meta property="og:title" content="Decyzja w sprawie Twoich paznokci">
+<meta property="og:description" content="Główny Urząd Paznokci prosi o pilne stawienie się przy okienku.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='12' y='2' width='8' height='13' rx='2' fill='%232b0d18'/%3E%3Cpath d='M8 17h16c2 3 3 6 3 9a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4c0-3 1-6 3-9z' fill='%23b3123f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Sofia+Sans+Condensed:wght@400;600;800;900&display=swap" rel="stylesheet">
+
+<script>
+/* ============ TU WPISZ SWOJE DANE ============ */
+const KONFIG = {
+  kod: 'HEUEHUEWH',      // kod vouchera, pokaże się dopiero na końcu
+  dlaKogo: '',           // np. 'Kasia' (puste = nie pokazuj)
+  odKogo: '',            // np. 'Tomek i Ola'
+  szczegoly: '',         // np. 'Salon Pazurek, ul. Długa 5, ważny do 30.06.2027'
+};
+/* ============================================= */
+</script>
+
+<style>
+:root {
+  color-scheme: light;
+  --lakier: #b3123f;
+  --lakier-ciemny: #8a0b2f;
+  --pole: #fce6ec;
+  --papier: #ffffff;
+  --tusz: #2b0d18;
+  --tusz-slaby: #73475a;
+  --pieczatka: #4136a6;
+  --druk: "Sofia Sans Condensed", "Arial Narrow", Arial, sans-serif;
+  --maszyna: "Courier Prime", "Courier New", monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; min-height: 100vh; padding: 12px;
+  background: var(--lakier); color: var(--tusz);
+  font: 400 19px/1.4 var(--druk);
+  -webkit-text-size-adjust: 100%;
+}
+.arkusz {
+  max-width: 660px; margin: 0 auto; padding: 14px;
+  background: var(--papier); overflow: clip; /* stempel w locie nie rozpycha strony */
+  box-shadow: 5px 5px 0 var(--lakier-ciemny);
+}
+h1, h2, p { margin: 0; }
+h1, h2 { font-weight: 900; line-height: 1.02; text-wrap: balance; outline: none; }
+h1 { font-size: clamp(42px, 12vw, 76px); letter-spacing: -.015em; }
+h2 { font-size: clamp(32px, 8vw, 46px); letter-spacing: -.01em; }
+
+/* nagłówek druku */
+.druk { display: grid; grid-template-columns: auto 1fr; border: 2px solid var(--lakier); color: var(--lakier); }
+.druk > * { padding: 8px 12px; }
+.symbol { display: flex; align-items: center; gap: 8px; border-right: 2px solid var(--lakier); font-weight: 900; font-size: 30px; line-height: 1; white-space: nowrap; }
+.symbol svg { width: 22px; height: 32px; flex: none; }
+.urzad { font-weight: 800; font-size: 19px; line-height: 1.1; align-self: center; }
+.urzad small { display: block; font-weight: 400; font-size: 16px; margin-top: 2px; }
+.pasek { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; background: var(--lakier); color: #fff; font-size: 16px; font-weight: 600; padding: 5px 12px; }
+
+.krok { padding: 30px 4px 14px; display: grid; gap: 20px; }
+.krok > * { min-width: 0; }
+.lead { font-size: 21px; max-width: 34em; }
+.rzad { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--pieczatka); outline-offset: 3px; }
+[tabindex="-1"]:focus-visible { outline: none; }
+.btn {
+  border: 2px solid var(--lakier); border-radius: 4px; background: var(--papier); color: var(--lakier);
+  font-weight: 800; font-size: 21px; line-height: 1.15; padding: 13px 20px; min-height: 52px;
+}
+.btn:hover { background: var(--pole); }
+.btn:active { transform: translateY(2px); }
+.btn.glowny { background: var(--lakier); color: #fff; }
+.btn.glowny:hover { background: var(--lakier-ciemny); border-color: var(--lakier-ciemny); }
+.btn.maly { font-size: 17px; padding: 7px 12px; min-height: 44px; border-width: 1px; }
+.btn:disabled { border-style: dashed; background: none; color: var(--tusz-slaby); border-color: var(--tusz-slaby); cursor: default; transform: none; }
+
+/* adnotacja urzędowa = każdy komunikat */
+.adnotacja {
+  justify-self: start; border: 2px solid var(--pieczatka); color: var(--pieczatka);
+  font: 700 18px/1.3 var(--maszyna); padding: 10px 14px 8px; max-width: 100%;
+}
+.adnotacja:empty { display: none; }
+
+/* kolejka */
+.tablica { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--lakier); text-align: center; }
+.tablica div { padding: 12px 8px 8px; }
+.tablica div + div { border-left: 2px solid var(--lakier); background: var(--pole); }
+.tablica b { display: block; font: 700 clamp(48px, 16vw, 84px)/1 var(--maszyna); }
+
+/* captcha */
+.ramka { border: 2px solid var(--lakier); padding: 16px; display: grid; gap: 16px; }
+.ptaszek { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px; text-align: left; background: var(--pole); border: 1px solid var(--lakier); font-size: 22px; font-weight: 600; }
+.ptaszek i { flex: none; width: 34px; height: 34px; background: #fff; border: 2px solid var(--lakier); display: grid; place-items: center; font: 700 28px/1 var(--maszyna); color: var(--lakier); }
+.ptaszek[aria-busy=true] i { border-radius: 50%; border-right-color: transparent; animation: kreci .7s linear infinite; }
+@keyframes kreci { to { transform: rotate(1turn); } }
+.polecenie { font-size: 23px; font-weight: 800; line-height: 1.2; }
+.wzornik { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.probka { border: 1px solid var(--lakier); background: #fff; padding: 12px 4px 8px; display: grid; justify-items: center; align-content: start; gap: 6px; font-size: 16px; line-height: 1.1; min-height: 136px; }
+.probka[aria-pressed=true] { background: var(--lakier); color: #fff; }
+.pazur { width: 54px; height: 78px; border-radius: 50% 50% 34% 34% / 44% 44% 16% 16%; background: linear-gradient(100deg, transparent 18%, #ffffff8c 19% 29%, transparent 30%) var(--kolor); }
+
+/* wniosek */
+#formularz { display: grid; gap: 20px; }
+.pola { display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--lakier); border-width: 1px 0 0 1px; }
+.pole { min-width: 0; border: 1px solid var(--lakier); border-width: 0 1px 1px 0; background: var(--pole); padding: 7px 10px 10px; display: grid; gap: 6px; align-content: start; }
+.pole > label, .pole > .etykieta { color: var(--lakier); font-weight: 600; font-size: 17px; line-height: 1.2; }
+.pole input[type=text], .pole select { width: 100%; min-width: 0; height: 46px; border: 0; border-radius: 0; border-bottom: 2px dotted var(--lakier); background: #fff; color: var(--tusz); font: 400 19px var(--maszyna); padding: 4px 8px; }
+.pole input[type=range] { width: 100%; accent-color: var(--lakier); height: 34px; margin: 0; }
+.wynik { font: 700 22px/1.25 var(--maszyna); overflow-wrap: anywhere; }
+.blad { color: var(--pieczatka); font: 700 16px/1.25 var(--maszyna); }
+.blad:empty { display: none; }
+.dlonie { display: grid; gap: 14px; }
+.dlon { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; justify-items: center; align-items: end; }
+.palec { width: 100%; max-width: 56px; height: 74px; padding: 0; border: 2px solid var(--lakier); border-radius: 50% 50% 30% 30% / 42% 42% 14% 14%; background: #fff; font-size: 16px; font-weight: 600; line-height: 1; }
+.palec[data-stan="1"] { background: #f7a8bd; }
+.palec[data-stan="2"] { background: linear-gradient(155deg, #fff 34%, #f7a8bd 35%); }
+.palec[data-stan="3"] { background: var(--tusz); color: #fff; }
+.zasady { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 17px; line-height: 1.25; }
+.zasady li::before { content: "✗ "; font-weight: 700; }
+.zasady li.ok { color: var(--tusz-slaby); }
+.zasady li.ok::before { content: "✓ "; }
+.zgoda { display: flex; gap: 12px; align-items: flex-start; padding: 7px 0; font-size: 19px; line-height: 1.25; }
+.zgoda input { flex: none; width: 26px; height: 26px; margin: 0; accent-color: var(--lakier); }
+.pouczenie { font-size: 16px; color: var(--tusz-slaby); }
+
+/* malowanie */
+.stanowisko { border: 2px solid var(--lakier); }
+#plotno { display: block; width: 100%; max-width: 420px; margin: 0 auto; aspect-ratio: 320 / 340; touch-action: none; cursor: none; user-select: none; -webkit-user-select: none; }
+.mierniki { display: grid; grid-template-columns: 1fr 1fr; border-top: 2px solid var(--lakier); }
+.mierniki div { padding: 6px 12px; }
+.mierniki div + div { border-left: 2px solid var(--lakier); background: var(--pole); }
+.mierniki b { font: 700 24px/1.2 var(--maszyna); display: block; }
+
+/* lampa */
+.lampa {
+  width: 100%; min-height: 250px; border: 0; border-radius: 120px 120px 8px 8px; padding: 26px 20px;
+  background: #241a52; color: #fff; display: grid; gap: 6px; place-content: center; text-align: center;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  font-size: 22px; font-weight: 600;
+}
+.lampa b { font: 700 92px/1 var(--maszyna); }
+.lampa.swieci { background: #5a3dff; box-shadow: inset 0 0 70px #c9b8ff; }
+.lampa.sucho { background: var(--pole); color: var(--lakier); cursor: default; }
+#final { display: grid; gap: 16px; }
+
+/* voucher */
+.voucher { border: 2px solid var(--lakier); }
+.voucher header { background: var(--lakier); color: #fff; padding: 16px 18px; }
+.voucher header b { display: block; font-size: clamp(34px, 9vw, 52px); font-weight: 900; line-height: 1; }
+.voucher header span { display: block; margin-top: 6px; }
+.voucher header span:empty { display: none; }
+.voucher .tresc { padding: 18px; display: grid; gap: 14px; }
+.kod { font: 700 clamp(26px, 8vw, 46px)/1.1 var(--maszyna); background: var(--pole); border: 2px dashed var(--lakier); padding: 18px 12px 12px; text-align: center; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.podkodem { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+.stempel {
+  transform: rotate(-7deg); margin: 4px 6px 4px auto; padding: 8px 16px 5px; text-align: center;
+  border: 5px double var(--pieczatka); color: var(--pieczatka); font: 700 28px/1.05 var(--maszyna);
+  animation: lup .35s .5s cubic-bezier(.3, 0, .9, .4) backwards;
+}
+.stempel small { display: block; font-size: 16px; }
+@keyframes lup { from { transform: rotate(6deg) scale(2.6); opacity: 0; } }
+.protokol { margin: 0; display: grid; grid-template-columns: 1fr auto; border: 1px solid var(--lakier); border-bottom: 0; }
+.protokol > * { margin: 0; padding: 6px 10px; border-bottom: 1px solid var(--lakier); }
+.protokol dd { font-family: var(--maszyna); font-weight: 700; text-align: right; background: var(--pole); }
+
+@media (min-width: 600px) {
+  .pola { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .szerokie { grid-column: 1 / -1; }
+  .dlonie { grid-template-columns: 1fr 1fr; gap: 28px; }
+  .arkusz { padding: 24px; }
+  body { padding: 32px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+<main class="arkusz">
+  <div class="druk">
+    <div class="symbol">
+      <svg viewBox="0 0 22 32" aria-hidden="true" fill="currentColor"><rect x="7" y="0" width="8" height="14" rx="2"/><path d="M4 16h14c2 3 3 6 3 10a5 5 0 0 1-5 5H6a5 5 0 0 1-5-5c0-4 1-7 3-10z"/></svg>
+      PAZ-26
+    </div>
+    <div class="urzad">Główny Urząd Paznokci<small>Wydział Prezentów Urodzinowych</small></div>
+    <div class="pasek"><span>Sprawa nr 847</span><span id="licznik">Wydano z urzędu</span></div>
+  </div>
+
+  <!-- START -->
+  <section class="krok" data-krok="start" hidden>
+    <h1 tabindex="-1">Przyznano&nbsp;Ci voucher na&nbsp;paznokcie</h1>
+    <p class="lead"><span id="dlaStart"></span>Powód: urodziny. Żeby odebrać prezent, wystarczy nacisnąć jeden przycisk.</p>
+    <div class="rzad">
+      <button class="btn glowny" id="przyjmij">Przyjmuję prezent</button>
+      <button class="btn" id="odmow">Odmawiam</button>
+    </div>
+    <p class="adnotacja" id="adnStart" role="status"></p>
+  </section>
+
+  <!-- KOLEJKA -->
+  <section class="krok" data-krok="kolejka" hidden>
+    <h2 tabindex="-1">Jeden przycisk i krótka kolejka</h2>
+    <p class="lead">Pobrano numerek. Prosimy czekać, aż okienko się zwolni.</p>
+    <div class="tablica">
+      <div>Twój numer<b>847</b></div>
+      <div>Obsługujemy<b id="obslugiwany">3</b></div>
+    </div>
+    <p class="adnotacja" id="adnKolejka" role="status"></p>
+    <div class="rzad">
+      <button class="btn" id="czekoladki">Podsuń czekoladki</button>
+      <button class="btn glowny" id="doOkienka" hidden>Podejdź do okienka</button>
+    </div>
+  </section>
+
+  <!-- CAPTCHA -->
+  <section class="krok" data-krok="captcha" hidden>
+    <h2 tabindex="-1">Sprawdzamy, czy masz paznokcie</h2>
+    <p class="lead">Roboty też składają wnioski o manicure. Potem rdzewieją nam w poczekalni.</p>
+    <div class="ramka" id="capA">
+      <button class="ptaszek" id="ptaszek" role="checkbox" aria-checked="false"><i aria-hidden="true"></i><span>Nie jestem robotem</span></button>
+      <p class="adnotacja" id="adnPtaszek" role="status"></p>
+    </div>
+    <div class="ramka" id="capB" hidden>
+      <p class="polecenie" id="polecenie"></p>
+      <div class="wzornik" id="wzornik"></div>
+      <p class="adnotacja" id="adnWzornik" role="status"></p>
+      <div><button class="btn glowny" id="sprawdz">Sprawdź</button></div>
+    </div>
+  </section>
+
+  <!-- WNIOSEK -->
+  <section class="krok" data-krok="wniosek" hidden>
+    <h2 tabindex="-1">Wniosek o&nbsp;przyjęcie prezentu</h2>
+    <p class="lead">Pola jasne wypełnia osoba obdarowana. Skórki wypełnia kosmetyczka.</p>
+    <form id="formularz" novalidate autocomplete="off">
+      <div class="pola">
+        <div class="pole" data-pole="imie">
+          <label for="imie">1. Imię</label>
+          <input type="text" id="imie" maxlength="40">
+          <p class="blad"></p>
+        </div>
+        <div class="pole" data-pole="palec">
+          <label for="palec">2. Nazwisko panieńskie małego palca</label>
+          <input type="text" id="palec" maxlength="60">
+          <p class="blad"></p>
+        </div>
+        <div class="pole szerokie" data-pole="data">
+          <label for="data">3. Data urodzenia (przesuń od chrztu Polski do właściwego dnia)</label>
+          <output class="wynik" id="dataWynik" for="data"></output>
+          <input type="range" id="data" min="0" value="0">
+          <div class="rzad" id="dataKroki">
+            <button type="button" class="btn maly" data-o="rok" data-ile="-1">− rok</button>
+            <button type="button" class="btn maly" data-o="rok" data-ile="1">+ rok</button>
+            <button type="button" class="btn maly" data-o="miesiac" data-ile="1">+ miesiąc</button>
+            <button type="button" class="btn maly" data-o="dzien" data-ile="1">+ dzień</button>
+          </div>
+          <p class="blad"></p>
+        </div>
+        <div class="pole" data-pole="telefon">
+          <span class="etykieta">4. Numer telefonu (losowanie)</span>
+          <output class="wynik" id="telefon">--- --- ---</output>
+          <div class="rzad">
+            <button type="button" class="btn maly" id="losuj">Losuj</button>
+            <button type="button" class="btn maly" id="moj" disabled>Tak, to mój</button>
+          </div>
+          <p class="blad" role="status"></p>
+        </div>
+        <div class="pole" data-pole="skorki">
+          <label for="skorki">5. Stosunek do skórek</label>
+          <select id="skorki">
+            <option value="">wybierz</option>
+            <option>uregulowany</option>
+            <option>nieuregulowany</option>
+            <option>to skomplikowane</option>
+            <option>odroczony (studia)</option>
+          </select>
+          <p class="blad"></p>
+        </div>
+        <div class="pole szerokie" data-pole="paznokcie" role="group" aria-labelledby="etPaz">
+          <span class="etykieta" id="etPaz">6. Stan paznokci, osobno dla każdego palca (stukaj, aż będzie szczerze)</span>
+          <div class="dlonie" id="dlonie"></div>
+          <div><button type="button" class="btn maly" id="dramat">Wszędzie dramat</button></div>
+          <p class="blad"></p>
+        </div>
+        <div class="pole szerokie" data-pole="haslo">
+          <label for="haslo">7. Hasło do odbioru manicure (wymyśl nowe, byle nie prawdziwe)</label>
+          <input type="text" id="haslo" maxlength="120" autocapitalize="off" spellcheck="false">
+          <ul class="zasady" id="zasady"></ul>
+          <div id="emojiRzad" hidden><button type="button" class="btn maly" id="emoji">Wstaw 💅</button></div>
+          <p class="blad"></p>
+        </div>
+        <div class="pole szerokie" data-pole="zgody" role="group" aria-labelledby="etZgody">
+          <span class="etykieta" id="etZgody">8. Zgody dobrowolne, wszystkie obowiązkowe</span>
+          <div>
+            <label class="zgoda"><input type="checkbox">Zgadzam się przyjąć prezent.</label>
+            <label class="zgoda"><input type="checkbox">Zgadzam się, że się zgadzam.</label>
+            <label class="zgoda"><input type="checkbox">Nie wnoszę sprzeciwu wobec braku zastrzeżeń do niewyrażenia odmowy.</label>
+            <label class="zgoda"><input type="checkbox">Nie powiem „nie trzeba było”.</label>
+            <label class="zgoda"><input type="checkbox">Pokażę paznokcie każdemu, kto nie zdąży uciec.</label>
+          </div>
+          <p class="blad"></p>
+        </div>
+      </div>
+      <p class="pouczenie">Pouczenie: to żart. Nic z tego wniosku nie jest nigdzie wysyłane ani zapisywane.</p>
+      <p class="adnotacja" id="adnWniosek" role="status"></p>
+      <div class="rzad">
+        <button class="btn glowny" id="zloz">Złóż wniosek</button>
+        <button type="button" class="btn glowny" id="doMalowania" hidden>Dalej</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- MALOWANIE -->
+  <section class="krok" data-krok="malowanie" hidden>
+    <h2 tabindex="-1">Egzamin praktyczny</h2>
+    <p class="lead" id="opisMalowania">Pomaluj paznokieć i nie wyjedź poza linię. Malujesz niewłaściwą ręką, więc pędzelek idzie w drugą stronę.</p>
+    <div class="stanowisko">
+      <canvas id="plotno" role="img" aria-label="Drżący palec z niepomalowanym paznokciem. Możesz też poprosić o pomoc kosmetyczkę przyciskiem poniżej."></canvas>
+      <div class="mierniki">
+        <div>Pomalowano<b id="mPokrycie">0%</b></div>
+        <div>Poza linią<b id="mPoza">0%</b></div>
+      </div>
+    </div>
+    <p class="adnotacja" id="adnMalowanie" role="status"></p>
+    <div class="rzad">
+      <button class="btn glowny" id="ocen">Oddaj do oceny</button>
+      <button class="btn" id="kosmetyczka">Wezwij kosmetyczkę</button>
+      <button class="btn glowny" id="doLampy" hidden>Dalej</button>
+    </div>
+  </section>
+
+  <!-- LAMPA -->
+  <section class="krok" data-krok="lampa" hidden>
+    <h2 tabindex="-1">Teraz wysuszyć i nie dotykać</h2>
+    <p class="lead">Włóż rękę do lampy: przytrzymaj przycisk i nie puszczaj, choćby nie wiem co.</p>
+    <button class="lampa" id="lampa"><b id="sekundy">12</b><span id="lampaTekst">Przytrzymaj</span></button>
+    <p class="adnotacja" id="adnLampa" role="status"></p>
+    <div id="final" hidden>
+      <p class="lead">Wszystko się zgadza. Sami nie wiemy, jak to wyszło.</p>
+      <div><button class="btn glowny" id="odbierz">Przyjmuję prezent, tym razem naprawdę</button></div>
+    </div>
+  </section>
+
+  <!-- VOUCHER -->
+  <section class="krok" data-krok="voucher" hidden>
+    <h2 tabindex="-1">Wszystkiego najlepszego!</h2>
+    <p class="lead">Prezent przyjęty. Pokaż ten kod w&nbsp;salonie i&nbsp;niech ktoś inny martwi się linią.</p>
+    <div class="voucher">
+      <header><b>Voucher na&nbsp;paznokcie</b><span id="vOsoby"></span></header>
+      <div class="tresc">
+        <div class="kod" id="kod"></div>
+        <p id="vSzczegoly"></p>
+        <div class="podkodem">
+          <button class="btn" id="kopiuj">Kopiuj kod</button>
+          <div class="stempel">PRZYJĘTO<small id="vData"></small></div>
+        </div>
+      </div>
+    </div>
+    <dl class="protokol" id="protokol"></dl>
+    <div><button class="btn maly" id="odNowa">Przejdź procedurę jeszcze raz</button></div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const spokojnie = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pamiec = {
+  daj(gdzie, k) { try { return JSON.parse(window[gdzie].getItem(k)); } catch { return null; } },
+  zapisz(gdzie, k, v) { try { window[gdzie].setItem(k, JSON.stringify(v)); } catch {} },
+  usun(gdzie, k) { try { window[gdzie].removeItem(k); } catch {} },
+};
+
+/* ---------- nawigacja ---------- */
+const LICZNIK = {
+  start: 'Wydano z urzędu', kolejka: 'Krok 1 z 3', captcha: 'Krok 2 z 3', wniosek: 'Krok 3 z 3',
+  malowanie: 'Krok 4 z 3', lampa: 'Krok 5 z 3', voucher: 'Sprawa zamknięta',
+};
+const przyWejsciu = {};
+const akta = pamiec.daj('sessionStorage', 'paz26-akta') || { krok: 'start', start: 0, poza: '', ucieczki: 0 };
+
+function idz(krok, fokus = true) {
+  akta.krok = krok;
+  pamiec.zapisz('sessionStorage', 'paz26-akta', akta);
+  $$('[data-krok]').forEach(s => s.hidden = s.dataset.krok !== krok);
+  $('#licznik').textContent = LICZNIK[krok];
+  przyWejsciu[krok]?.();
+  if (fokus) {
+    scrollTo(0, 0);
+    $(`[data-krok=${krok}] :is(h1, h2)`).focus({ preventScroll: true });
+  }
+}
+const przewin = (el, block) => el.scrollIntoView({ block, behavior: spokojnie ? 'auto' : 'smooth' });
+
+/* ---------- start ---------- */
+if (KONFIG.dlaKogo) $('#dlaStart').textContent = `Dla: ${KONFIG.dlaKogo}. `;
+$('#przyjmij').onclick = () => { akta.start = Date.now(); idz('kolejka'); };
+$('#odmow').onclick = e => {
+  e.target.disabled = true;
+  e.target.textContent = 'Odmowa odrzucona';
+  $('#adnStart').textContent = 'Odmowę rozpatrzono odmownie. Pozostaje drugi przycisk.';
+};
+
+/* ---------- kolejka ---------- */
+let zegarKolejki;
+przyWejsciu.kolejka = () => {
+  let nr = 3, tik = 0;
+  const adn = $('#adnKolejka');
+  clearInterval(zegarKolejki);
+  zegarKolejki = setInterval(() => {
+    tik++;
+    if (tik <= 4) $('#obslugiwany').textContent = ++nr;
+    if (tik === 5) adn.textContent = 'Przerwa śniadaniowa. Wracamy, jak wrócimy.';
+    if (tik === 9) adn.textContent = 'Pani z okienka poszła po pieczątkę.';
+    if (tik === 13) wywolaj('Numery 8–846 zrezygnowały. Zapraszamy.');
+  }, 1000);
+};
+function wywolaj(tekst) {
+  clearInterval(zegarKolejki);
+  $('#obslugiwany').textContent = 847;
+  $('#adnKolejka').textContent = tekst;
+  $('#czekoladki').hidden = true;
+  $('#doOkienka').hidden = false;
+  $('#doOkienka').focus({ preventScroll: true });
+}
+$('#czekoladki').onclick = () => wywolaj('Czekoladki przyjęte. Kolejka jakby przyspieszyła.');
+$('#doOkienka').onclick = () => idz('captcha');
+
+/* ---------- captcha A: robot ---------- */
+const ROBOT = [
+  ['Naprawdę nie jestem robotem', 'Robot powiedziałby dokładnie to samo.'],
+  ['Dobrze, jestem robotem, ale z paznokciami', 'Słowo „naprawdę” wzbudziło nasze podejrzenia.'],
+  ['Robot z paznokciami', 'Nareszcie ktoś szczery. Przechodzimy do wzornika.'],
+];
+let proba = 0, zajete = false;
+$('#ptaszek').onclick = () => {
+  if (zajete) return;
+  zajete = true;
+  const p = $('#ptaszek');
+  p.setAttribute('aria-busy', 'true');
+  $('#adnPtaszek').textContent = '';
+  setTimeout(() => {
+    const [etykieta, uwaga] = ROBOT[proba++];
+    p.removeAttribute('aria-busy');
+    $('#adnPtaszek').textContent = uwaga;
+    p.querySelector('span').textContent = etykieta;
+    if (proba < ROBOT.length) { zajete = false; return; }
+    p.setAttribute('aria-checked', 'true');
+    p.querySelector('i').textContent = '✓';
+    setTimeout(() => { $('#capB').hidden = false; nowyWzornik(); przewin($('#capB'), 'start'); }, 1300);
+  }, 1000);
+};
+
+/* ---------- captcha B: wzornik różów ---------- */
+const ODCIENIE = ['Cielisty wtorek', 'Róż urzędowy', 'Brudny róż (czysty)', 'Łosoś, ale obrażony', 'Prawie pudrowy', 'Ciocia na weselu',
+  'Nude z lekkim żalem', 'Szynka premium', 'Świnka po urlopie', 'Guma z 1994', 'Rumieniec petenta', 'Bielizna babci'];
+const RUNDY = ['Zaznacz wszystkie pola w kolorze „pudrowy róż”.', 'Teraz odwrotnie: zaznacz wszystko, co nie jest pudrowym różem.', 'Ostatnia próba: zaznacz odcień, o którym myśli komisja.'];
+let runda = 0, ocenione = false;
+const tasuj = t => t.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
+
+function nowyWzornik() {
+  ocenione = false;
+  $('#polecenie').textContent = RUNDY[runda];
+  $('#adnWzornik').textContent = '';
+  $('#sprawdz').textContent = 'Sprawdź';
+  $('#wzornik').replaceChildren(...Array.from({ length: 9 }, (_, i) => {
+    const b = document.createElement('button');
+    b.className = 'probka';
+    b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-label', `Próbka ${i + 1}, jakiś róż`);
+    const pazur = document.createElement('div');
+    pazur.className = 'pazur';
+    pazur.style.setProperty('--kolor', `hsl(${345 + Math.random() * 4} ${70 + Math.random() * 5}% ${78 + Math.random() * 2}%)`);
+    b.append(pazur, document.createElement('span'));
+    b.onclick = () => { if (!ocenione) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); };
+    return b;
+  }));
+}
+$('#sprawdz').onclick = () => {
+  const adn = $('#adnWzornik');
+  if (ocenione) {
+    if (++runda >= RUNDY.length) return idz('wniosek');
+    nowyWzornik();
+    przewin($('#capB'), 'start');
+    return;
+  }
+  const probki = $$('.probka'), tak = probki.filter(p => p.getAttribute('aria-pressed') === 'true');
+  if (!tak.length) { adn.textContent = 'Zaznacz chociaż jedno. Komisja musi mieć co odrzucić.'; return; }
+  ocenione = true;
+  // Nazwy przydzielamy dopiero teraz, więc odpowiedź zawsze jest zła.
+  const nazwy = tasuj(ODCIENIE);
+  probki.forEach((p, i) => p.nazwa = nazwy[i]);
+  const nie = probki.filter(p => !tak.includes(p));
+  const pudrowy = runda === 0 ? tasuj(nie)[0] : runda === 1 ? tasuj(tak)[0] : null;
+  if (pudrowy) pudrowy.nazwa = 'Pudrowy róż';
+  probki.forEach(p => { p.lastChild.textContent = p.nazwa; p.setAttribute('aria-label', p.nazwa); });
+  adn.textContent = [
+    `Źle. Zaznaczono „${tak[0].nazwa}”, a to widać gołym okiem.`,
+    'Źle. Jeden z zaznaczonych to właśnie pudrowy róż.',
+    'Komisja porównała odpowiedzi i sama nie widzi różnicy. Zaliczone.',
+  ][runda];
+  $('#sprawdz').textContent = runda < RUNDY.length - 1 ? 'Jeszcze raz' : 'Dalej';
+};
+
+/* ---------- wniosek ---------- */
+const DOBA = 864e5, CHRZEST = Date.UTC(966, 3, 14);
+const dzis = new Date(), DZIS = Date.UTC(dzis.getFullYear(), dzis.getMonth(), dzis.getDate());
+const suwak = $('#data');
+suwak.max = (DZIS - CHRZEST) / DOBA;
+const wybranaData = () => new Date(CHRZEST + suwak.value * DOBA);
+const fmt = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+function pokazDate() {
+  $('#dataWynik').textContent = fmt.format(wybranaData()) + (+suwak.value === 0 ? ' (chrzest Polski)' : '');
+  suwak.setAttribute('aria-valuetext', $('#dataWynik').textContent);
+}
+function wiek() {
+  const d = wybranaData(), t = new Date(DZIS);
+  const przed = t.getUTCMonth() < d.getUTCMonth() || (t.getUTCMonth() === d.getUTCMonth() && t.getUTCDate() < d.getUTCDate());
+  return t.getUTCFullYear() - d.getUTCFullYear() - przed;
+}
+const lat = n => n + (n === 1 ? ' rok' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? ' lata' : ' lat');
+suwak.oninput = pokazDate;
+$('#dataKroki').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const d = wybranaData(), ile = +b.dataset.ile;
+  const dzien = d.getUTCDate();
+  if (b.dataset.o === 'rok') d.setUTCFullYear(d.getUTCFullYear() + ile);
+  if (b.dataset.o === 'miesiac') d.setUTCMonth(d.getUTCMonth() + ile);
+  if (b.dataset.o === 'dzien') d.setUTCDate(dzien + ile);
+  else if (d.getUTCDate() !== dzien) d.setUTCDate(0); // 31 stycznia + miesiąc = koniec lutego, nie 3 marca
+  suwak.value = Math.round((d - CHRZEST) / DOBA);
+  pokazDate();
+};
+pokazDate();
+
+const blad = (pole, tekst) => { $(`[data-pole=${pole}] .blad`).textContent = tekst; };
+let telefonOk = false;
+$('#losuj').onclick = () => {
+  const n = () => String(Math.floor(Math.random() * 1000)).padStart(3, '0');
+  $('#telefon').textContent = `0${n().slice(1)} ${n()} ${n()}`; // zero na początku: taki numer nie istnieje
+  telefonOk = false;
+  $('#moj').disabled = false;
+  blad('telefon', '');
+};
+$('#moj').onclick = () => {
+  telefonOk = true;
+  $('#moj').disabled = true;
+  blad('telefon', 'Od dziś to Twój numer. Zawiadom rodzinę.');
+};
+
+const STANY = ['?', 'ok', 'ujdzie', 'dramat'];
+const PALCE = ['mały', 'serdeczny', 'środkowy', 'wskazujący', 'kciuk'], ODSTEP = [8, 22, 30, 22, 0];
+function ustawPalec(b, stan) {
+  b.dataset.stan = stan;
+  b.textContent = STANY[stan];
+  b.setAttribute('aria-label', `${b.dataset.nazwa}: ${stan ? STANY[stan] : 'nie oceniono'}`);
+}
+['Lewa ręka', 'Prawa ręka'].forEach((reka, r) => {
+  const dlon = document.createElement('div');
+  dlon.className = 'dlon';
+  (r ? [4, 3, 2, 1, 0] : [0, 1, 2, 3, 4]).forEach(i => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'palec';
+    b.dataset.nazwa = `${reka}, ${PALCE[i]}`;
+    b.style.marginBottom = ODSTEP[i] + 'px';
+    b.onclick = () => ustawPalec(b, +b.dataset.stan % 3 + 1);
+    ustawPalec(b, 0);
+    dlon.append(b);
+  });
+  $('#dlonie').append(dlon);
+});
+$('#dramat').onclick = () => $$('.palec').forEach(b => ustawPalec(b, 3));
+
+const suma = v => [...v.matchAll(/\d/g)].reduce((s, m) => s + +m[0], 0);
+const ZASADY = [
+  [() => 'Ma co najmniej 8 znaków.', v => [...v].length >= 8],
+  [() => 'Zawiera kolor lakieru (np. róż, bordo, czarny).', v => /róż|roz|czerw|nude|bordo|beż|czarn|biał|mięt|fiolet|niebiesk|zielon|śliwk|malin|frencz|french|złot|srebr|brąz|pomara|żółt|granat|koral/i.test(v)],
+  [v => `Cyfry sumują się do 10, po jednej na paznokieć (teraz: ${suma(v)}).`, v => suma(v) === 10],
+  [() => 'Zawiera słowo „proszę”. Kultura musi być.', v => /prosz[ęe]/i.test(v)],
+  [() => 'Zawiera pomalowane paznokcie: 💅', v => v.includes('💅')],
+];
+let odkryte = 1;
+const hasloOk = () => ZASADY.every(([, test]) => test($('#haslo').value));
+function pokazZasady() {
+  const v = $('#haslo').value;
+  while (odkryte < ZASADY.length && ZASADY.slice(0, odkryte).every(([, t]) => t(v))) odkryte++;
+  $('#zasady').replaceChildren(...ZASADY.slice(0, odkryte).map(([opis, test]) => {
+    const li = document.createElement('li');
+    li.textContent = opis(v);
+    li.classList.toggle('ok', test(v));
+    return li;
+  }));
+  $('#emojiRzad').hidden = odkryte < ZASADY.length;
+}
+$('#haslo').oninput = pokazZasady;
+$('#emoji').onclick = () => { $('#haslo').value += '💅'; pokazZasady(); };
+pokazZasady();
+
+$('#formularz').onsubmit = e => {
+  e.preventDefault();
+  if (!$('#doMalowania').hidden) return;
+  const w = wiek(), nieocenione = $$('.palec').filter(b => !+b.dataset.stan).length;
+  const braki = {
+    imie: $('#imie').value.trim() ? '' : 'Puste. Jak mamy wołać?',
+    palec: $('#palec').value.trim().length > 1 ? '' : 'Mały palec też ma swoją godność.',
+    data: w > 120 ? `Wychodzi ${lat(w)}. Cera świetna, ale system przyjmuje do 120.` : w < 3 ? `Wychodzi ${lat(w)}. Takie paznokcie obcina mama.` : '',
+    telefon: telefonOk ? '' : 'Wylosuj numer i się z nim pogódź.',
+    skorki: $('#skorki').value ? '' : 'Trzeba się określić.',
+    paznokcie: nieocenione ? `Nieocenione palce: ${nieocenione}. Prosimy policzyć jeszcze raz.` : '',
+    haslo: hasloOk() ? '' : 'Hasło nie spełnia wymagań. My też nie, ale nas nikt nie sprawdza.',
+    zgody: $$('.zgoda input').every(c => c.checked) ? '' : 'Dobrowolność polega na zaznaczeniu wszystkich.',
+  };
+  const zle = Object.keys(braki).filter(k => braki[k]);
+  for (const k in braki) if (k !== 'telefon' || braki[k]) blad(k, braki[k]);
+  if (zle.length) {
+    $('#adnWniosek').textContent = `Wniosek odrzucony. Liczba braków: ${zle.length}. Dopisaliśmy uwagi przy polach.`;
+    const pole = $(`[data-pole=${zle[0]}]`);
+    przewin(pole, 'center');
+    pole.querySelector('input, select, button:not(:disabled)').focus({ preventScroll: true });
+    return;
+  }
+  $('#adnWniosek').textContent = 'Wniosek kompletny. Brakuje załącznika nr 7, ale zniesiono go w 1998 roku.';
+  $('#zloz').hidden = true;
+  $('#doMalowania').hidden = false;
+  $('#doMalowania').focus();
+};
+$('#doMalowania').onclick = () => idz('malowanie');
+
+/* ---------- malowanie ---------- */
+{
+  const W = 320, H = 340, S = 4;
+  const c = $('#plotno'), x = c.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, 2);
+  c.width = W * dpr; c.height = H * dpr;
+  const PALEC = new Path2D('M74 420 L74 136 C74 8 246 8 246 136 L246 420 Z');
+  const PAZNOKIEC = new Path2D('M108 122 C108 48 212 48 212 122 L212 208 C212 242 108 242 108 208 Z');
+  const nowe = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+  const warstwa = nowe(W * 2, H * 2), l = warstwa.getContext('2d');
+  l.scale(2, 2); l.lineCap = 'round'; l.lineWidth = 24; l.strokeStyle = l.fillStyle = '#d4145a';
+  const mini = nowe(W / S, H / S), m = mini.getContext('2d', { willReadFrequently: true });
+  const alfa = () => { const d = m.getImageData(0, 0, W / S, H / S).data; return Array.from({ length: d.length / 4 }, (_, i) => d[i * 4 + 3] > 110); };
+  m.save(); m.scale(1 / S, 1 / S); m.fill(PAZNOKIEC); m.restore();
+  const maska = alfa(), naPaznokciu = maska.filter(Boolean).length;
+
+  let podejscie = 1, lustro = true, pedzel = { x: 262, y: 130 }, maluje = false, ostatni = null, gotowe = false, biegnie = false;
+  let pokrycie = 0, poza = 0, klatka = 0, pomoc = 0;
+
+  function zmierz() {
+    m.clearRect(0, 0, W / S, H / S);
+    m.drawImage(warstwa, 0, 0, W / S, H / S);
+    let w = 0, o = 0;
+    alfa().forEach((jest, i) => { if (jest) maska[i] ? w++ : o++; });
+    pokrycie = Math.round(100 * w / naPaznokciu);
+    poza = w + o ? Math.round(100 * o / (w + o)) : 0;
+    $('#mPokrycie').textContent = pokrycie + '%';
+    $('#mPoza').textContent = poza + '%';
+  }
+  const zmyj = () => { l.clearRect(0, 0, W, H); zmierz(); };
+
+  function rysuj(ms) {
+    if (akta.krok !== 'malowanie') { biegnie = false; return; }
+    const t = ms / 1000, sila = spokojnie || gotowe || pomoc ? 0 : podejscie === 1 ? 1 : .4;
+    const dx = sila * (15 * Math.sin(t * 1.9) + 5 * Math.sin(t * 6.3)), dy = sila * (9 * Math.sin(t * 2.6) + 3 * Math.sin(t * 7.1));
+    if (maluje && !gotowe) {
+      // Lakier trzyma się palca, więc drżenie rozmazuje też przy nieruchomym pędzelku.
+      const p = { x: pedzel.x - dx, y: pedzel.y - dy };
+      l.beginPath(); l.moveTo((ostatni || p).x, (ostatni || p).y); l.lineTo(p.x + .01, p.y); l.stroke();
+      ostatni = p;
+      if (++klatka % 10 === 0) zmierz();
+    }
+    if (pomoc && !gotowe) {
+      const ile = Math.min(1, Math.max(0, (ms - pomoc) / (spokojnie ? 1 : 1600)));
+      l.save(); l.clip(PAZNOKIEC); l.fillRect(100, 50, 120, 200 * ile); l.restore();
+      pedzel = { x: 160 + 46 * Math.sin(t * 14), y: 60 + 180 * ile };
+      if (ile === 1) zalicz('Zajęło to niecałe 2 sekundy. Właśnie dlatego dostajesz voucher.', 'nie dotyczy');
+    }
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    x.clearRect(0, 0, W, H);
+    x.save();
+    x.translate(dx, dy);
+    x.lineWidth = 2; x.lineCap = 'round'; x.strokeStyle = '#b3123f';
+    x.fillStyle = '#fce6ec'; x.fill(PALEC); x.stroke(PALEC);
+    x.beginPath(); x.moveTo(104, 292); x.quadraticCurveTo(160, 306, 216, 292); x.moveTo(114, 306); x.quadraticCurveTo(160, 318, 206, 306); x.stroke();
+    x.fillStyle = '#fff'; x.fill(PAZNOKIEC);
+    x.drawImage(warstwa, 0, 0, W, H);
+    x.strokeStyle = '#2b0d18'; x.stroke(PAZNOKIEC);
+    if (pokrycie > 30 || gotowe) { x.strokeStyle = '#ffffffb0'; x.lineWidth = 7; x.beginPath(); x.moveTo(130, 190); x.lineTo(130, 122); x.stroke(); }
+    x.restore();
+    if (!gotowe) {
+      x.save();
+      x.translate(pedzel.x, pedzel.y); x.rotate(.5);
+      x.fillStyle = '#d4145a'; x.beginPath(); x.roundRect(-10, -22, 20, 30, 9); x.fill();
+      x.fillStyle = '#73475a'; x.fillRect(-4, -46, 8, 26);
+      x.fillStyle = '#2b0d18'; x.beginPath(); x.roundRect(-10, -116, 20, 72, 5); x.fill();
+      x.restore();
+    }
+    requestAnimationFrame(rysuj);
+  }
+  function zalicz(tekst, wynik) {
+    zmierz();
+    gotowe = true; maluje = false;
+    akta.poza = wynik || poza + '%';
+    $('#adnMalowanie').textContent = tekst;
+    $('#ocen').hidden = $('#kosmetyczka').hidden = true;
+    $('#doLampy').hidden = false;
+    $('#doLampy').focus({ preventScroll: true });
+  }
+  const gdzie = e => {
+    const r = c.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W;
+    if (!pomoc) pedzel = { x: lustro ? W - px : px, y: (e.clientY - r.top) / r.height * H };
+  };
+  c.onpointerdown = e => { if (pomoc || gotowe) return; c.setPointerCapture(e.pointerId); gdzie(e); maluje = true; ostatni = null; };
+  c.onpointermove = gdzie;
+  c.onpointerup = c.onpointercancel = () => { if (!maluje) return; maluje = false; ostatni = null; zmierz(); };
+  c.oncontextmenu = e => e.preventDefault();
+
+  $('#ocen').onclick = () => {
+    zmierz();
+    if (pokrycie < 70) { $('#adnMalowanie').textContent = `Pomalowano ${pokrycie}%. Komisja ocenia od 70%.`; return; }
+    if (poza <= 3) return zalicz('Podejrzanie równo. Zaliczone, ale odnotowano w aktach.');
+    if (podejscie === 2) return zalicz(`Poza linią: ${poza}%. Właśnie dlatego dostajesz voucher. Zaliczone.`);
+    $('#adnMalowanie').textContent = `Poza linią: ${poza}%. Norma: 0%. Zmyliśmy, prosimy spróbować drugą ręką.`;
+    $('#opisMalowania').textContent = 'Druga ręka, pędzelek już słucha. Palec nadal się boi.';
+    podejscie = 2; lustro = false;
+    zmyj();
+  };
+  $('#kosmetyczka').onclick = () => {
+    $('#ocen').hidden = $('#kosmetyczka').hidden = true;
+    $('#adnMalowanie').textContent = '';
+    maluje = false; zmyj(); pomoc = performance.now();
+  };
+  $('#doLampy').onclick = () => idz('lampa');
+  przyWejsciu.malowanie = () => { if (!biegnie) { biegnie = true; requestAnimationFrame(rysuj); } };
+}
+
+/* ---------- lampa ---------- */
+{
+  const b = $('#lampa'), adn = $('#adnLampa');
+  const ZDARZENIA = [[2, 'Swędzi Cię nos. Nie ruszaj.'], [4.5, 'Dzwoni telefon. To na pewno coś ważnego.'], [7, 'Kurier. Ma paczkę. Odjeżdża.'], [10, 'Lampa się zagapiła. Doliczamy 3 s.'], [12.5, 'Już prawie. Nie oddychaj na lakier.']];
+  let start = 0, zegar, ucieczki = 0, sucho = false;
+  const pelny = () => ucieczki < 2;
+  function tik() {
+    const e = (performance.now() - start) / 1000, razem = pelny() ? (e >= 10 ? 15 : 12) : 6;
+    $('#sekundy').textContent = Math.max(0, Math.ceil(razem - e));
+    const z = ZDARZENIA.filter(([kiedy]) => e >= kiedy).pop();
+    if (z && adn.textContent !== z[1]) adn.textContent = z[1];
+    if (e >= razem) wyschlo('Suche. Można dotykać, ale ostrożnie i z dumą.');
+  }
+  function wyschlo(tekst) {
+    sucho = true; start = 0;
+    clearInterval(zegar);
+    b.classList.remove('swieci'); b.classList.add('sucho');
+    $('#sekundy').textContent = '0';
+    $('#lampaTekst').textContent = 'Wyschło';
+    adn.textContent = tekst;
+    akta.ucieczki = ucieczki;
+    $('#final').hidden = false;
+    przewin($('#final'), 'nearest');
+  }
+  function wloz() {
+    if (sucho || start) return;
+    start = performance.now();
+    b.classList.add('swieci');
+    $('#lampaTekst').textContent = 'Trzymaj';
+    adn.textContent = '';
+    zegar = setInterval(tik, 100);
+  }
+  function wyjmij() {
+    if (!start) return;
+    const s = Math.floor((performance.now() - start) / 1000);
+    start = 0; clearInterval(zegar); ucieczki++;
+    b.classList.remove('swieci');
+    if (ucieczki >= 3) return wyschlo('Trzeci raz to samo. Uznajemy, że wyschło.');
+    $('#sekundy').textContent = pelny() ? 12 : 6;
+    $('#lampaTekst').textContent = 'Przytrzymaj';
+    adn.textContent = pelny() ? `Ręka wyjęta po ${s} s. Odbił się wzór kołdry. Od nowa.` : 'Znowu za wcześnie. Włączamy program dla niecierpliwych.';
+  }
+  b.onpointerdown = e => { if (e.button) return; b.setPointerCapture(e.pointerId); wloz(); };
+  b.onpointerup = b.onpointercancel = b.onblur = wyjmij;
+  b.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) wloz(); } };
+  b.onkeyup = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); wyjmij(); } };
+  b.oncontextmenu = e => e.preventDefault();
+}
+$('#odbierz').onclick = () => {
+  pamiec.zapisz('localStorage', 'paz26', {
+    czas: akta.start ? Math.max(1, Math.round((Date.now() - akta.start) / 1000)) : 0,
+    poza: akta.poza, ucieczki: akta.ucieczki, data: Date.now(),
+  });
+  idz('voucher');
+};
+
+/* ---------- voucher ---------- */
+przyWejsciu.voucher = () => {
+  const p = pamiec.daj('localStorage', 'paz26') || { czas: 0, poza: akta.poza, ucieczki: akta.ucieczki, data: Date.now() };
+  $('#kod').textContent = KONFIG.kod;
+  $('#vOsoby').textContent = [KONFIG.dlaKogo && `Dla: ${KONFIG.dlaKogo}`, KONFIG.odKogo && `Od: ${KONFIG.odKogo}`].filter(Boolean).join(', ');
+  $('#vSzczegoly').textContent = KONFIG.szczegoly;
+  $('#vSzczegoly').hidden = !KONFIG.szczegoly;
+  $('#vData').textContent = new Date(p.data).toLocaleDateString('pl-PL');
+  const wiersze = [
+    p.czas && ['Czas naciskania jednego przycisku', `${Math.floor(p.czas / 60)} min ${p.czas % 60} s`],
+    ['Odróżnia pudrowy róż', 'nie'],
+    p.poza && ['Lakier poza linią', p.poza],
+    ['Ucieczki spod lampy', p.ucieczki],
+  ].filter(Boolean);
+  const el = (tag, tekst) => Object.assign(document.createElement(tag), { textContent: tekst });
+  $('#protokol').replaceChildren(...wiersze.flatMap(([a, b]) => [el('dt', a), el('dd', b)]));
+};
+$('#kopiuj').onclick = async () => {
+  const b = $('#kopiuj');
+  try { await navigator.clipboard.writeText(KONFIG.kod); b.textContent = 'Skopiowano'; }
+  catch { getSelection().selectAllChildren($('#kod')); b.textContent = 'Zaznaczono, skopiuj ręcznie'; }
+  setTimeout(() => { b.textContent = 'Kopiuj kod'; }, 2500);
+};
+$('#odNowa').onclick = () => {
+  pamiec.usun('localStorage', 'paz26');
+  pamiec.usun('sessionStorage', 'paz26-akta');
+  location.reload();
+};
+
+/* Odebrany prezent zostaje odebrany, a odświeżenie strony nie cofa do początku. */
+idz(pamiec.daj('localStorage', 'paz26') ? 'voucher' : akta.krok in LICZNIK ? akta.krok : 'start', false);
+</script>
+</body>
+</html>
